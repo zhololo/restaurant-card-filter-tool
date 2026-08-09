@@ -1,0 +1,44 @@
+name: build-windows-installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Verify business logic
+        run: |
+          pnpm test
+          pnpm run verify:sample
+          cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Build NSIS installer
+        run: pnpm run desktop:build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restaurant-card-filter-windows-x64
+          path: src-tauri/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: 北区餐厅固定名单筛选 ${{ github.ref_name }}
+          generate_release_notes: true
+          files: src-tauri/target/release/bundle/nsis/*-setup.exe

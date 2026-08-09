@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#16344f"/>
+  <rect x="8" y="8" width="48" height="48" fill="#e8612b" stroke="#ffffff" stroke-width="2"/>
+  <text
+    x="32"
+    y="44"
+    fill="#ffffff"
+    font-family="STKaiti, KaiTi, serif"
+    font-size="34"
+    font-weight="700"
+    text-anchor="middle"
+  >北</text>
+</svg>
